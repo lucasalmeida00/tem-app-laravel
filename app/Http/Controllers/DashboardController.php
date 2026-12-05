@@ -18,11 +18,15 @@ class DashboardController extends Controller
         $user = auth()->user();
 
         if ($user->is_reviewer) {
-            // Reviewer enxerga todos os empreendimentos (ajuste o filtro se quiser)
-            $businesses = Business::orderBy('business_name', 'asc')->get();
+            // Avaliador enxerga só os empreendimentos do seu tipo (regra em Business::scopeVisibleToReviewer)
+            $businesses = Business::visibleToReviewer($user)
+                ->orderBy('business_name', 'asc')
+                ->get();
 
             return view('dashboard.reviewer', [
                 'businesses' => $businesses,
+                // O card "Análise Conjunta" é o relatório do programa FAPERJ
+                'showJointAnalysis' => $user->reviewer_type === 'FAPERJ',
             ]);
         }
 
@@ -222,15 +226,16 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->is_reviewer) {
-            // 👉 Avaliador: pode ver QUALQUER business pelo hash
-            $business = Business::where('url_hash', $url_hash)->first();
-        } else {
-            // 👉 Usuário normal: só pode ver o que é dele
-            $business = Business::where('url_hash', $url_hash)
-                ->where('id_user', $user->id)
-                ->first();
-        }
+        // 👉 Dono abre o que é dele; avaliador só abre empreendimentos do seu tipo
+        // (mesma regra da lista: Business::scopeVisibleToReviewer)
+        $business = Business::where('url_hash', $url_hash)
+            ->where(function ($query) use ($user) {
+                $query->where('id_user', $user->id)
+                    ->orWhere(function ($query) use ($user) {
+                        $query->visibleToReviewer($user);
+                    });
+            })
+            ->first();
 
         if (! $business) {
             return redirect()->route('dashboard');

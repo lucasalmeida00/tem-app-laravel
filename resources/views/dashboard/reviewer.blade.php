@@ -79,6 +79,7 @@
                     </div>
                 </div>
 
+                @if (!empty($showJointAnalysis))
                 {{-- CARD 3 - Análises Conjuntas --}}
                 <div class="col-md-6">
                     <div class="card border-0 shadow-sm h-100" style="background-color: #e5e7eb;">
@@ -104,6 +105,7 @@
                     </div>
                 </div>
 
+                @endif
             </div>
         </div>
     </section>
