@@ -41,7 +41,7 @@
     return clean(h1?.textContent || '') || null;
   }
 
-  // ========== 2) Contatos (primeira seção .tem-wrap) ==========
+  // ========== 2) Contatos (links do topo do resumo, .resume-hero-card) ==========
 
   function getContacts() {
     const result = {
@@ -55,8 +55,8 @@
       others: []
     };
 
-    // primeiro bloco do resumo
-    const container = document.querySelector('section.tem-wrap .container');
+    // bloco do topo do resumo, onde ficam os links de contato
+    const container = document.querySelector('.resume-hero-card');
     if (!container) return result;
 
     const anchors = Array.from(container.querySelectorAll('a[href]'));
@@ -214,7 +214,7 @@
     const cards = document.querySelectorAll('.partnership-item');
 
     cards.forEach(card => {
-      const yearEl = card.querySelector('h4');
+      const yearEl = card.querySelector('.partnership-year span');
       const year = clean(yearEl?.textContent || '');
       if (!/^\d{4}$/.test(year)) return;
 
