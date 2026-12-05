@@ -118,6 +118,23 @@ these endpoints since they may be called cross-origin.
 Session auth via `auth:sanctum` guard (not API tokens) protects all `/dashboard*` routes. `is_reviewer` (boolean
 on `users`) is the only role distinction in the system — checked ad hoc in controllers, not via policies/gates.
 
+### Marcação FAPERJ (comando de console)
+
+`php artisan tem:marcar-faperj [--empreendimentos=<ids>] [--avaliador=<id>] [--admins=<ids>] [--dry-run]`
+(`app/Console/Commands/MarcarFaperj.php`) faz a classificação inicial do edital: grava `business.type = 'FAPERJ'`
+nos empreendimentos informados, `users.reviewer_type = 'FAPERJ'` no avaliador (que já precisa ser `is_reviewer`)
+e `users.is_admin = true` nos administradores. Listas de ids aceitam vírgula e faixa (`a-b`); cada opção é
+independente, mas rodar sem nenhuma é erro. Os ids entram **só por opção**: o repositório é público e nenhum
+identificador de produção pode constar em código, testes, commits ou docs.
+
+Antes de gravar, o comando confere o `business_name` de cada id contra a lista de 12 nomes do edital (fixa na
+classe), tolerando acentos, caixa, espaços, pontuação e pequena variação de grafia. Id inexistente, empreendimento
+excluído, nome que não casa, dois ids para o mesmo nome esperado, usuário inexistente ou avaliador que não é
+`is_reviewer`: lista todas as divergências, sai com erro e não altera nada. É idempotente.
+
+Em produção ele **só roda manualmente**, fora do deploy, com backup (dump) feito imediatamente antes e autorização
+explícita do responsável naquele momento, e sempre com `--dry-run` primeiro para conferir a tabela do que será feito.
+
 ## Testing & PR evidence (see AGENTS.md)
 
 Any UI/UX, form, questionnaire-flow, or report-screen change **must** ship with Playwright E2E coverage and

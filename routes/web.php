@@ -9,6 +9,7 @@ use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminExportController;
+use App\Http\Controllers\AdminBusinessController;
 
 /* GET Routes */
 
@@ -51,6 +52,10 @@ Route::middleware('auth:sanctum')->group(function () {
     /* Admin Routes (checagem de is_admin no controller) */
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
     Route::post('/admin/export', [AdminExportController::class, 'store'])->name('admin.export');
+
+    /* Admin: edição de tipo e resumo do empreendimento (ticket #9) */
+    Route::get('/admin/empreendimentos/{url_hash}/editar', [AdminBusinessController::class, 'edit'])->name('admin.business.edit');
+    Route::put('/admin/empreendimentos/{url_hash}', [AdminBusinessController::class, 'update'])->name('admin.business.update');
 });
 
 if (app()->environment('local')) {

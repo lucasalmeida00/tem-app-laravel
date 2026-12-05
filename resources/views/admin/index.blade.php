@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin-edit.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
 </head>
 
@@ -50,6 +51,13 @@
                     {{ $businesses->count() }} {{ $businesses->count() === 1 ? 'empreendimento' : 'empreendimentos' }}
                 </span>
             </div>
+
+            @if (session('status'))
+                <div class="admin-flash" id="admin-flash" role="status">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    <span>{{ session('status') }}</span>
+                </div>
+            @endif
 
             {{-- O formulário envolve a tabela: as caixas de seleção alimentam as ações em lote (exportação). --}}
             <form id="admin-businesses-form" method="POST" action="{{ route('admin.export') }}">
@@ -127,6 +135,11 @@
                                                class="admin-action js-admin-pdf"
                                                title="Abrir o resumo para baixar o relatório em PDF">
                                                 <i class="fas fa-file-pdf"></i> PDF
+                                            </a>
+                                            <a href="{{ route('admin.business.edit', $business->url_hash) }}"
+                                               class="admin-action js-admin-edit"
+                                               title="Editar o tipo e o resumo do empreendimento">
+                                                <i class="fas fa-pen"></i> Editar
                                             </a>
                                         </td>
                                     </tr>
