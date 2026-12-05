@@ -19,13 +19,12 @@ class BusinessCompletionService
         $requiredChecks = [
             // Card 1 - Dados da empresa
             '1.companyNameOrTradeName',
-            '1.cnpj',
             '1.companySector',
             '1.companyLocation',
 
             // Card 2 - Dados do empreendedor
+            // (o CPF é opcional no formulário, por isso não entra aqui)
             '2.entrepreneurFullName',
-            '2.entrepreneurCPF',
             '2.entrepreneurPhone',
 
             // Card 7 - Proposta de valor
@@ -57,7 +56,23 @@ class BusinessCompletionService
             }
         }
 
+        // CNPJ: só é obrigatório para empresa formal (pergunta 1.1), como no formulário.
+        // Empresa informal não tem CNPJ; sem resposta na 1.1, o CNPJ continua exigido.
+        if (!self::isInformalCompany($data) && !self::hasFilled($data, '1.cnpj')) {
+            return false;
+        }
+
         return true; // Todos preenchidos
+    }
+
+    /**
+     * A pergunta 1.1 (formalizedCompany) é gravada como booleano ou como texto "true"/"false".
+     */
+    private static function isInformalCompany(array $data): bool
+    {
+        $formalized = $data['1']['formalizedCompany'] ?? null;
+
+        return $formalized === false || $formalized === 'false';
     }
 
     /**
