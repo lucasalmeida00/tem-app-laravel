@@ -7,6 +7,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\PasswordResetController;
 
 /* GET Routes */
 
@@ -17,6 +18,12 @@ Route::get('/login', [LoginController::class, 'index'])->name('login');
 /* POST Routes */
 Route::post('/signup', [SignupController::class, 'store'])->name('signup.store');
 Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+
+/* Recuperação de senha por e-mail */
+Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 
 
 /* Report Routes (Public API) */

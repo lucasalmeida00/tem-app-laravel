@@ -28,6 +28,8 @@ Este documento estabelece as normas e procedimentos obrigatórios que todos os a
 - Banco local semeado com `php artisan db:seed --class=E2eSeeder` (dados fictícios; só roda em `local`/`testing`). Os specs entram por `/_test_login/{id}` com os ids fixos do seeder: 1 = empreendedor, 2 = avaliador, 3 = dono do empreendimento completo `e64e527d-5d4d-42e4-8d91-8eb5002534e5`. Dados novos entram no seeder de forma aditiva, sem mudar ids existentes.
 - Os specs leem a URL base de `E2E_BASE_URL` (padrão `http://localhost:8090`). Specs novos devem começar com `const BASE = process.env.E2E_BASE_URL || 'http://localhost:8090';`.
 
+- **E-mails locais (Mailpit)**: o serviço `mailpit` do `compose.yaml` captura todo e-mail enviado em desenvolvimento (`MAIL_HOST=mailpit`, `MAIL_PORT=1025`, como no `.env.example`). Abra `http://localhost:8025` para ler as mensagens; nada sai para a internet. O spec `tests/e2e/password-reset.spec.js` lê o e-mail de redefinição de senha pela API do Mailpit (`E2E_MAILPIT_URL`, padrão `http://localhost:8025`) e troca a senha do usuário 1 do seeder; para repetir, rode o seeder de novo e aguarde 1 minuto (limite de um pedido por minuto por e-mail).
+
 ### Comandos:
 ```bash
 # Executar toda a suite de testes Playwright
