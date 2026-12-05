@@ -66,8 +66,9 @@
 
         <div class="auth-footer-partners">
             <img src="{{ asset('assets/img/logo-coppe-ufrj.webp') }}" alt="COPPE UFRJ" />
-            <img src="{{ asset('assets/img/logo-faperj.webp') }}" alt="FAPERJ" />
+            <img src="{{ asset('assets/img/logo-pep.png') }}" alt="PEP" />
             <img src="{{ asset('assets/img/logo-ltds.webp') }}" alt="LTDS" />
+            <img src="{{ asset('assets/img/logo-faperj.webp') }}" alt="FAPERJ" />
         </div>
     </div>
 

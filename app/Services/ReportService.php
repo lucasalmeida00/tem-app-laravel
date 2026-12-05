@@ -22,6 +22,24 @@ class ReportService
      */
     public function generatePdf(array $data): string
     {
+        $html = $this->generateHtml($data);
+
+        // Renderiza PDF
+        $this->dompdf->loadHtml($html, 'UTF-8');
+        $this->dompdf->setPaper('A4', 'portrait');
+        $this->dompdf->render();
+
+        return $this->dompdf->output();
+    }
+
+    /**
+     * Gera o HTML do relatório (o mesmo que é renderizado no PDF)
+     *
+     * @param array $data
+     * @return string HTML
+     */
+    public function generateHtml(array $data): string
+    {
         // Remove valores vazios e deduplica
         $data = $this->removeEmptyValues($data);
         $data = $this->deduplicateBusinessModel($data);
@@ -34,15 +52,7 @@ class ReportService
         $partners = $data['partnerships'] ?? [];
         $summary = $data['summary'] ?? null;
 
-        // Gera HTML
-        $html = $this->buildHtml($title, $timeline, $businessModel, $contacts, $partners, $summary);
-
-        // Renderiza PDF
-        $this->dompdf->loadHtml($html, 'UTF-8');
-        $this->dompdf->setPaper('A4', 'portrait');
-        $this->dompdf->render();
-
-        return $this->dompdf->output();
+        return $this->buildHtml($title, $timeline, $businessModel, $contacts, $partners, $summary);
     }
 
     /**
@@ -204,6 +214,12 @@ class ReportService
         $businessModelHtml = $this->buildBusinessModelHtml($businessModel);
         $partnersHtml = $this->buildPartnersHtml($partners);
 
+        // A quebra de página só existe quando há parcerias para exibir;
+        // sem elas o relatório terminaria com uma página em branco.
+        $partnersSection = $partnersHtml === ''
+            ? ''
+            : '<div style="page-break-before: always;"></div>' . "\n\n<section>\n  {$partnersHtml}\n</section>";
+
         return <<<HTML
 <!doctype html>
 <html lang="pt-br">
@@ -232,11 +248,7 @@ class ReportService
   {$businessModelHtml}
 </div>
 
-<div style="page-break-before: always;"></div>
-
-<section>
-  {$partnersHtml}
-</section>
+{$partnersSection}
 
 </body>
 </html>

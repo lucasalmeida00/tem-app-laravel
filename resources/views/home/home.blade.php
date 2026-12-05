@@ -138,8 +138,9 @@
                 <h2 class="section-title">Parceiros</h2>
                 <div class="partners">
                     <img class="partner-logo" src="{{ asset('assets/img/logo-coppe-ufrj.webp') }}" alt="COPPE UFRJ" />
-                    <img class="partner-logo" src="{{ asset('assets/img/logo-faperj.webp') }}" alt="FAPERJ" />
+                    <img class="partner-logo" src="{{ asset('assets/img/logo-pep.png') }}" alt="PEP" />
                     <img class="partner-logo" src="{{ asset('assets/img/logo-ltds.webp') }}" alt="LTDS" />
+                    <img class="partner-logo" src="{{ asset('assets/img/logo-faperj.webp') }}" alt="FAPERJ" />
                 </div>
             </section>
 
