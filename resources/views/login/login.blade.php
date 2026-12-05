@@ -54,7 +54,9 @@
                             maxlength="255" placeholder="Digite sua senha" />
                         <i class="fa fa-eye password-toggle" data-target="password" title="Mostrar senha"></i>
                     </div>
+                    @if (config('tem.password_reset_enabled'))
                     <a href="{{ route('password.request') }}" class="forgot-password-link">Esqueceu a senha?</a>
+                    @endif
                 </div>
 
                 <button type="submit" id="login-submit" class="btn-submit">

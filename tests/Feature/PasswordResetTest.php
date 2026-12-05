@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -22,6 +24,9 @@ class PasswordResetTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // O recurso nasce desligado (config/tem.php); estes testes cobrem o recurso ligado.
+        config(['tem.password_reset_enabled' => true]);
 
         // Fora do ambiente local a RecaptchaRule consulta o Google; aqui a resposta é simulada (aprovada por padrão).
         Http::preventStrayRequests();
@@ -293,5 +298,88 @@ class PasswordResetTest extends TestCase
         // Nada mudou e o token continua válido depois dos erros de validação.
         $this->login($user->email, 'senha-antiga-123')->assertOk();
         $this->submitNewPassword($token, $user->email, 'nova-senha-456')->assertRedirect('/login');
+    }
+
+    public function test_email_link_is_built_from_app_url_even_with_forged_host_headers(): void
+    {
+        config(['mail.default' => 'array', 'app.url' => 'https://tem.example.test']);
+        $user = $this->user();
+
+        $this->withHeaders([
+            'Host' => 'atacante.example.test',
+            'X-Forwarded-Host' => 'atacante.example.test',
+            'X-Forwarded-Proto' => 'http',
+        ])->from('/forgot-password')->post('/forgot-password', [
+            'email' => $user->email,
+            'recaptcha_token' => 'token-de-teste',
+        ])->assertSessionHas('status', self::CONFIRMATION);
+
+        $messages = Mail::mailer('array')->getSymfonyTransport()->messages();
+        $this->assertCount(1, $messages);
+        $message = $messages->first()->getOriginalMessage();
+        $html = (string) $message->getHtmlBody();
+        $text = (string) $message->getTextBody();
+
+        $this->assertStringNotContainsString('atacante.example.test', $html);
+        $this->assertStringNotContainsString('atacante.example.test', $text);
+
+        preg_match_all('/href="([^"]*reset-password[^"]*)"/', $html, $hrefs);
+        $this->assertNotEmpty($hrefs[1]);
+        foreach ($hrefs[1] as $href) {
+            $this->assertStringStartsWith('https://tem.example.test/reset-password/', $href);
+        }
+
+        preg_match('/\S+reset-password\S+/', $text, $textLink);
+        $this->assertNotEmpty($textLink);
+        $this->assertStringStartsWith('https://tem.example.test/reset-password/', $textLink[0]);
+    }
+
+    public function test_mailer_failure_gets_the_same_response_and_is_reported(): void
+    {
+        Exceptions::fake();
+        Mail::extend('falha', fn () => new class extends \Symfony\Component\Mailer\Transport\AbstractTransport {
+            protected function doSend(\Symfony\Component\Mailer\SentMessage $message): void
+            {
+                throw new \Symfony\Component\Mailer\Exception\TransportException('SMTP fora do ar');
+            }
+
+            public function __toString(): string
+            {
+                return 'falha';
+            }
+        });
+        config(['mail.mailers.falha' => ['transport' => 'falha'], 'mail.default' => 'falha']);
+        $user = $this->user();
+
+        $failed = $this->requestLink($user->email);
+        $unknown = $this->requestLink('ninguem@example.test');
+
+        $failed->assertRedirect('/forgot-password')
+            ->assertSessionHas('status', self::CONFIRMATION)
+            ->assertSessionHasNoErrors();
+        $this->assertSame($unknown->getStatusCode(), $failed->getStatusCode());
+        $this->assertSame($unknown->headers->get('Location'), $failed->headers->get('Location'));
+
+        Exceptions::assertReported(\Symfony\Component\Mailer\Exception\TransportException::class);
+    }
+
+    public function test_disabled_feature_answers_404_on_the_four_routes_and_hides_the_login_link(): void
+    {
+        config(['tem.password_reset_enabled' => false]);
+        Notification::fake();
+        $user = $this->user();
+
+        $this->get('/forgot-password')->assertNotFound();
+        $this->requestLink($user->email)->assertNotFound();
+        $this->get('/reset-password/qualquer-token?email=' . urlencode($user->email))->assertNotFound();
+        $this->submitNewPassword('qualquer-token', $user->email)->assertNotFound();
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('Esqueceu a senha?')
+            ->assertDontSee('forgot-password');
+
+        Notification::assertNothingSent();
+        $this->login($user->email, 'senha-antiga-123')->assertOk();
     }
 }

@@ -149,6 +149,10 @@ excluído, nome que não casa, dois ids para o mesmo nome esperado, usuário ine
 Em produção ele **só roda manualmente**, fora do deploy, com backup (dump) feito imediatamente antes e autorização
 explícita do responsável naquele momento, e sempre com `--dry-run` primeiro para conferir a tabela do que será feito.
 
+Password recovery by e-mail (`/forgot-password`, `/reset-password*`) is behind `config('tem.password_reset_enabled')`
+(env `TEM_PASSWORD_RESET_ENABLED`, default `false`): off → the four routes answer 404 and the login hides the link.
+Only turn it on in production with SMTP configured and the e-mail text approved.
+
 ## Testing & PR evidence (see AGENTS.md)
 
 Any UI/UX, form, questionnaire-flow, or report-screen change **must** ship with Playwright E2E coverage and
