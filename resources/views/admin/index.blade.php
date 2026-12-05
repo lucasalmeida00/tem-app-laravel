@@ -60,8 +60,23 @@
             @endif
 
             {{-- O formulário envolve a tabela: as caixas de seleção alimentam as ações em lote (exportação). --}}
-            <form id="admin-businesses-form" method="POST">
+            <form id="admin-businesses-form" method="POST" action="{{ route('admin.export') }}">
                 @csrf
+
+                {{-- Exportação Excel dos empreendimentos marcados na tabela --}}
+                @if (session('admin_export_warning'))
+                    <div class="alert alert-warning" id="admin-export-warning" role="alert">
+                        {{ session('admin_export_warning') }}
+                    </div>
+                @endif
+
+                @unless ($businesses->isEmpty())
+                    <div class="admin-export-bar">
+                        <button type="submit" class="btn btn-success" id="admin-export-button">
+                            <i class="fas fa-file-excel"></i> Baixar Excel dos selecionados
+                        </button>
+                    </div>
+                @endunless
 
                 <div class="admin-table-card">
                     @if ($businesses->isEmpty())

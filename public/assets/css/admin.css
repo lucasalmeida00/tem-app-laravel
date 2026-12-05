@@ -158,3 +158,10 @@
     min-width: 640px;
   }
 }
+
+/* Exportação Excel (botão acima da tabela) */
+.admin-export-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
