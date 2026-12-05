@@ -28,6 +28,12 @@
                 <img class="tem-logo" src="{{ asset('assets/img/tem-logo.png') }}" alt="TEM Logo" />
             </a>
 
+            @if (session('status'))
+                <div class="auth-alert auth-alert-success" id="login-status" role="status">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             <form class="login-form" id="login-form">
                 @csrf
                 <div class="form-group">
@@ -48,7 +54,7 @@
                             maxlength="255" placeholder="Digite sua senha" />
                         <i class="fa fa-eye password-toggle" data-target="password" title="Mostrar senha"></i>
                     </div>
-                    <a href="#" class="forgot-password-link" onclick="alert('Entre em contato com o suporte ou administrador do projeto.'); return false;">Esqueceu a senha?</a>
+                    <a href="{{ route('password.request') }}" class="forgot-password-link">Esqueceu a senha?</a>
                 </div>
 
                 <button type="submit" id="login-submit" class="btn-submit">
