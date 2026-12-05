@@ -24,3 +24,6 @@ Homestead.yaml
 Thumbs.db
 /test-results
 /playwright-report
+
+# env de produção (KingHost): fica no vault, nunca no repositório
+.env-used-on-kinghost
