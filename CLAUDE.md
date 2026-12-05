@@ -36,12 +36,24 @@ npm run build                    # vite production build
 npx playwright test
 npx playwright test tests/e2e/questionnaire.spec.js
 npx playwright test --ui
+E2E_BASE_URL=http://localhost:8101 npx playwright test   # app on another port
 ```
 
-There is no `playwright.config.*` at the repo root — tests hardcode `http://localhost:8090` as the base URL, so
-the Sail/local server must already be running on that port before running Playwright. A local-only test route,
+PHPUnit always runs on **in-memory SQLite**: `phpunit.xml` forces `DB_CONNECTION=sqlite` / `DB_DATABASE=:memory:`
+(both `<env>` and `<server>`, `force="true"`), so `.env` and real environment variables never choose the test
+database, and `Tests\TestCase` aborts if the active connection is anything else. Tests that touch the database
+use `RefreshDatabase`. Migrations must therefore work on both SQLite and production's MySQL 5.6.
+
+There is no `playwright.config.*` at the repo root — specs read the base URL from `E2E_BASE_URL` (default
+`http://localhost:8090`), and the app must already be running there. A local-only test route,
 `GET /_test_login/{userId}`, logs in as a given user id without credentials (only registered when
 `app()->environment('local')`) — this is what the E2E suite uses to authenticate.
+
+E2E data comes from `database/seeders/E2eSeeder.php` (`php artisan db:seed --class=E2eSeeder`; fictitious data,
+refuses to run outside `local`/`testing`). Fixed ids the specs rely on: user 1 = entrepreneur, user 2 = reviewer,
+user 3 = owner of the complete business `e64e527d-5d4d-42e4-8d91-8eb5002534e5` (all 20 cards, contacts,
+timeline, partnerships) plus a second business without partnerships. Add new data additively; never change
+existing ids.
 
 ## Architecture
 
