@@ -165,3 +165,17 @@
   justify-content: flex-end;
   margin-bottom: 12px;
 }
+
+/* Aviso de pendência cadastral ao lado do "Sim" (o motivo vai no tooltip) */
+.admin-pending {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  color: #C2410C;
+  cursor: help;
+}
+
+.admin-badge-no[title],
+.admin-badge-no[data-bs-original-title] {
+  cursor: help;
+}

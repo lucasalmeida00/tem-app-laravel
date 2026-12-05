@@ -19,7 +19,7 @@ class BusinessExportService
     /** Separador entre itens de uma mesma pergunta. */
     private const ITEM_SEPARATOR = '; ';
 
-    public const FIXED_HEADERS = ['Nome do empreendimento', 'Dono', 'Tipo', 'Completo', 'Última atualização'];
+    public const FIXED_HEADERS = ['Nome do empreendimento', 'Dono', 'Tipo', 'Completo', 'Última atualização', 'Pendências'];
 
     /**
      * Escreve a planilha no caminho informado.
@@ -67,6 +67,8 @@ class BusinessExportService
             (string) ($business->type ?? ''),
             $business->is_complete ? 'Sim' : 'Não',
             $business->updated_at ? $business->updated_at->format('d/m/Y H:i') : '',
+            // Motivo do "Não" ou pendência cadastral de quem está completo (ex.: CPF em branco)
+            $business->completionNote(PHP_INT_MAX),
         ];
 
         foreach (BusinessExportColumns::all() as $column) {

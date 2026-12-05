@@ -71,7 +71,14 @@ created_at — no `updated_at`), which is how the backup/version restore UI work
 **hardcoded** list of dotted-path required fields (e.g. `1.companySector`, `19.milestones.0.year`) checked against the
 decoded JSON. The entrepreneur's CPF is optional and `1.cnpj` is only required when the company is not informal
 (`1.formalizedCompany` not `false`), matching the questionnaire. `is_complete` is stored, so a rule change needs a
-recalculation migration (see `2026_12_05_000009_recalculate_business_is_complete`). If the questionnaire's required fields change, this list (and the mirrored logic in
+recalculation migration (see `2026_12_05_000009_recalculate_business_is_complete`).
+
+The admin list explains the status: `Business::completionNote()` gives the reason for a "Não"
+(`BusinessCompletionService::missingRequired()`) or, for a complete business, its registration pending items
+(`pendingItems()`, today only the blank CPF), shown as a warning with a tooltip next to "Sim" and as the "Pendências"
+column of the Excel. The admin edit screen (`AdminBusinessController`) fixes them: it writes CPF (`2.entrepreneurCPF`)
+and CNPJ (`1.cnpj`) into `business_data_json`, snapshots the previous and the new version in `BusinessDataBackup`
+and recomputes `is_complete`. If the questionnaire's required fields change, this list (and the mirrored logic in
 `resume.blade.php`) must be updated together — there's no shared schema between PHP and JS for this.
 
 ### Excel export of the questionnaire (admin area)

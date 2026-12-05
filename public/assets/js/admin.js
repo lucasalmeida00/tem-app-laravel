@@ -26,3 +26,12 @@
 
     syncSelectAll();
 })();
+
+// Tooltips do motivo de "incompleto" e das pendências cadastrais (coluna "Completo").
+(function () {
+    if (!window.bootstrap || !window.bootstrap.Tooltip) return;
+
+    Array.prototype.slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')).forEach(function (el) {
+        new window.bootstrap.Tooltip(el);
+    });
+})();

@@ -26,6 +26,38 @@ class Business extends Model
         'is_complete' => 'boolean',
     ];
 
+    /** Respostas do questionário decodificadas (card => campos); vazio se o JSON for inválido. */
+    public function questionnaireData(): array
+    {
+        $data = json_decode($this->business_data_json ?: '', true);
+
+        return is_array($data) ? $data : [];
+    }
+
+    /**
+     * Motivo do "incompleto" (campos obrigatórios faltando) ou, se completo, as pendências
+     * cadastrais. Texto único para tooltip e Excel; vazio quando não há nada a apontar.
+     */
+    public function completionNote(int $maxItems = 4): string
+    {
+        $data = $this->questionnaireData();
+        $missing = \App\Services\BusinessCompletionService::missingRequired($data);
+
+        if ($missing !== []) {
+            if ($data === []) {
+                return 'Questionário não iniciado';
+            }
+            $shown = array_slice($missing, 0, $maxItems);
+            $rest = count($missing) - count($shown);
+
+            return 'Falta: ' . implode('; ', $shown) . ($rest > 0 ? "; e mais {$rest}" : '');
+        }
+
+        $pending = \App\Services\BusinessCompletionService::pendingItems($data);
+
+        return $pending === [] ? '' : 'Pendência: ' . implode('; ', $pending);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'id_user');
