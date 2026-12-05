@@ -78,12 +78,29 @@ class E2eSeederTest extends TestCase
             ->assertSee('Costura Viva Ateliê');
     }
 
+    public function test_admin_user_reaches_the_administration_page_listing_every_business(): void
+    {
+        $this->seed(E2eSeeder::class);
+
+        $admin = User::findOrFail(4);
+
+        $this->assertSame('Administradora Teste', $admin->name);
+        $this->assertTrue($admin->is_admin);
+        $this->assertFalse((bool) $admin->is_reviewer);
+
+        $this->actingAs($admin)->get('/admin')
+            ->assertOk()
+            ->assertSee('Sabores da Colina')
+            ->assertSee('Costura Viva Ateliê')
+            ->assertSee('Oficina Recicla Bairro');
+    }
+
     public function test_running_twice_keeps_the_same_records(): void
     {
         $this->seed(E2eSeeder::class);
         $this->seed(E2eSeeder::class);
 
-        $this->assertSame(3, User::count());
+        $this->assertSame(4, User::count());
         $this->assertSame(3, Business::withTrashed()->count());
     }
 

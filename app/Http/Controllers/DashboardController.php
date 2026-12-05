@@ -222,7 +222,10 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->is_reviewer) {
+        if ($user->is_admin) {
+            // 👉 Administrador: pode ver QUALQUER business pelo hash
+            $business = Business::where('url_hash', $url_hash)->first();
+        } elseif ($user->is_reviewer) {
             // 👉 Avaliador: pode ver QUALQUER business pelo hash
             $business = Business::where('url_hash', $url_hash)->first();
         } else {

@@ -7,6 +7,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\AdminController;
 
 /* GET Routes */
 
@@ -45,6 +46,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     /* DELETE Routes */
     Route::delete('/dashboard/business/{business}', [DashboardController::class, 'destroy'])->name('dashboard.business.destroy');
+
+    /* Admin Routes (checagem de is_admin no controller) */
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
 });
 
 if (app()->environment('local')) {
