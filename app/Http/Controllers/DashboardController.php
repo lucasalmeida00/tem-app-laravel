@@ -253,6 +253,10 @@ class DashboardController extends Controller
             'businessData'   => $businessData,
             'isReviewer'     => (bool) $user->is_reviewer,
             'businessResume' => $business->business_resume,
+            // Resumo do empreendimento: só administrador ou avaliador com acesso
+            // (o dono que não é administrador nunca vê, mesmo sendo avaliador de outro tipo)
+            'canSeeBusinessResume' => $user->is_admin
+                || Business::whereKey($business->id)->visibleToReviewer($user)->exists(),
         ]);
     }
 
