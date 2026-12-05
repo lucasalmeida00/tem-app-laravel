@@ -48,9 +48,9 @@
                     Preencha o questionário sobre a trajetória e modelo do seu empreendimento. Ao concluir as etapas, o sistema gerará automaticamente:
                 </p>
                 <ul class="dashboard-features-list">
-                    <li class="dashboard-feature-item"><i class="fas fa-stream"></i> Linha do Tempo da Trajetória</li>
-                    <li class="dashboard-feature-item"><i class="fas fa-th-large"></i> Business Model Canvas</li>
-                    <li class="dashboard-feature-item"><i class="fas fa-project-diagram"></i> Rede de Parcerias</li>
+                    <li class="dashboard-feature-item"><i class="fas fa-stream"></i> Linha do tempo</li>
+                    <li class="dashboard-feature-item"><i class="fas fa-th-large"></i> Modelo de Negócios</li>
+                    <li class="dashboard-feature-item"><i class="fas fa-project-diagram"></i> Parcerias</li>
                 </ul>
             </div>
 
