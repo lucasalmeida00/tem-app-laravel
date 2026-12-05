@@ -16,6 +16,7 @@ use RuntimeException;
  *  - usuário 1: empreendedor comum, dono do empreendimento 3
  *  - usuário 2: avaliador (is_reviewer)
  *  - usuário 3: empreendedor dono dos empreendimentos 1 (completo, hash COMPLETE_HASH) e 2 (sem parcerias)
+ *  - usuário 4: administradora (is_admin), não avaliadora e sem empreendimentos
  *  - usuário 5: avaliador sem tipo de avaliador (não enxerga nenhum empreendimento)
  *
  * Tipos (visibilidade do avaliador): usuário 2 é avaliador FAPERJ; empreendimento 1 é FAPERJ,
@@ -49,6 +50,10 @@ class E2eSeeder extends Seeder
             . 'saudável usado nos testes automatizados. Texto de exemplo do resumo do empreendimento.');
         $this->seedBusiness(2, 3, self::NO_PARTNERSHIPS_HASH, $this->withoutPartnershipsData($complete));
         $this->seedBusiness(3, 1, self::OTHER_OWNER_HASH, $this->otherOwnerData());
+
+        // Ticket #8: administradora (acrescentada ao fim; não altera os registros acima).
+        $this->seedUser(4, 'Administradora Teste', 'administradora@example.test', false);
+        User::whereKey(4)->update(['is_admin' => true]);
 
         // Ticket #7: tipo de empreendimento e tipo de avaliador
         $this->seedUser(5, 'Avaliador Sem Tipo (fictício)', 'avaliador-sem-tipo@example.test', true);

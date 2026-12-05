@@ -226,16 +226,21 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // 👉 Dono abre o que é dele; avaliador só abre empreendimentos do seu tipo
+        // 👉 Administrador abre qualquer empreendimento; dono abre o que é dele;
+        // avaliador só abre empreendimentos do seu tipo
         // (mesma regra da lista: Business::scopeVisibleToReviewer)
-        $business = Business::where('url_hash', $url_hash)
-            ->where(function ($query) use ($user) {
-                $query->where('id_user', $user->id)
-                    ->orWhere(function ($query) use ($user) {
-                        $query->visibleToReviewer($user);
-                    });
-            })
-            ->first();
+        if ($user->is_admin) {
+            $business = Business::where('url_hash', $url_hash)->first();
+        } else {
+            $business = Business::where('url_hash', $url_hash)
+                ->where(function ($query) use ($user) {
+                    $query->where('id_user', $user->id)
+                        ->orWhere(function ($query) use ($user) {
+                            $query->visibleToReviewer($user);
+                        });
+                })
+                ->first();
+        }
 
         if (! $business) {
             return redirect()->route('dashboard');
