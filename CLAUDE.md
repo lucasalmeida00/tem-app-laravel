@@ -100,3 +100,17 @@ on `users`) is the only role distinction in the system — checked ad hoc in con
 Any UI/UX, form, questionnaire-flow, or report-screen change **must** ship with Playwright E2E coverage and
 screenshot evidence under `tests/e2e/screenshots/`, documented in the PR description (scenario/status table +
 screenshots), before opening or updating a PR. See `AGENTS.md` for the exact PR template expectations.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in this repo's GitHub Issues (`lucasalmeida00/tem-app-laravel`), via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
