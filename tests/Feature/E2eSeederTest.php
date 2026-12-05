@@ -71,11 +71,26 @@ class E2eSeederTest extends TestCase
             ->assertSee('Oficina Recicla Bairro')
             ->assertDontSee('Sabores da Colina');
 
+        // Avaliador FAPERJ (usuário 2) só vê o empreendimento FAPERJ (id 1)
+        $this->assertSame('FAPERJ', $reviewer->reviewer_type);
         $this->actingAs($reviewer)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Oficina Recicla Bairro')
             ->assertSee('Sabores da Colina')
-            ->assertSee('Costura Viva Ateliê');
+            ->assertSee('Análise Conjunta')
+            ->assertDontSee('Oficina Recicla Bairro')
+            ->assertDontSee('Costura Viva Ateliê');
+
+        // Avaliador sem tipo (usuário 5) não vê nenhum
+        $untypedReviewer = User::findOrFail(5);
+        $this->assertTrue((bool) $untypedReviewer->is_reviewer);
+        $this->assertNull($untypedReviewer->reviewer_type);
+        $this->actingAs($untypedReviewer)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Nenhum empreendimento encontrado para avaliação.')
+            ->assertDontSee('Sabores da Colina')
+            ->assertDontSee('Análise Conjunta');
+
+        $this->assertSame(['FAPERJ', null, 'OUTRO'], Business::orderBy('id')->pluck('type')->all());
     }
 
     public function test_running_twice_keeps_the_same_records(): void
@@ -83,7 +98,7 @@ class E2eSeederTest extends TestCase
         $this->seed(E2eSeeder::class);
         $this->seed(E2eSeeder::class);
 
-        $this->assertSame(3, User::count());
+        $this->assertSame(4, User::count());
         $this->assertSame(3, Business::withTrashed()->count());
     }
 

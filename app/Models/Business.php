@@ -31,6 +31,23 @@ class Business extends Model
         return $this->belongsTo(User::class, 'id_user');
     }
 
+    /**
+     * Regra única de visibilidade do avaliador: ele só enxerga empreendimentos cujo
+     * tipo é igual ao seu tipo de avaliador, ambos preenchidos. Quem não é avaliador,
+     * ou é avaliador sem tipo, não enxerga nada por esta regra.
+     * Usada na lista do avaliador e na abertura do resumo por link.
+     */
+    public function scopeVisibleToReviewer($query, User $user)
+    {
+        $reviewerType = $user->reviewer_type;
+
+        if (! $user->is_reviewer || $reviewerType === null || $reviewerType === '') {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where($this->qualifyColumn('type'), $reviewerType);
+    }
+
     // Helper para formatar o CNPJ no padrão 00.000.000/0000-00
     public function getFormattedCnpjAttribute(): ?string
     {

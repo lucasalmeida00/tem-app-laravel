@@ -16,6 +16,10 @@ use RuntimeException;
  *  - usuário 1: empreendedor comum, dono do empreendimento 3
  *  - usuário 2: avaliador (is_reviewer)
  *  - usuário 3: empreendedor dono dos empreendimentos 1 (completo, hash COMPLETE_HASH) e 2 (sem parcerias)
+ *  - usuário 5: avaliador sem tipo de avaliador (não enxerga nenhum empreendimento)
+ *
+ * Tipos (visibilidade do avaliador): usuário 2 é avaliador FAPERJ; empreendimento 1 é FAPERJ,
+ * empreendimento 2 fica sem tipo e empreendimento 3 é de outro tipo (OUTRO).
  *
  * Uso: php artisan db:seed --class=E2eSeeder (somente APP_ENV local ou testing).
  */
@@ -45,6 +49,20 @@ class E2eSeeder extends Seeder
             . 'saudável usado nos testes automatizados. Texto de exemplo do resumo do empreendimento.');
         $this->seedBusiness(2, 3, self::NO_PARTNERSHIPS_HASH, $this->withoutPartnershipsData($complete));
         $this->seedBusiness(3, 1, self::OTHER_OWNER_HASH, $this->otherOwnerData());
+
+        // Ticket #7: tipo de empreendimento e tipo de avaliador
+        $this->seedUser(5, 'Avaliador Sem Tipo (fictício)', 'avaliador-sem-tipo@example.test', true);
+        $this->seedTypes();
+    }
+
+    private function seedTypes(): void
+    {
+        User::findOrFail(2)->forceFill(['reviewer_type' => 'FAPERJ'])->save();
+        User::findOrFail(5)->forceFill(['reviewer_type' => null])->save();
+
+        Business::findOrFail(1)->forceFill(['type' => 'FAPERJ'])->save();
+        Business::findOrFail(2)->forceFill(['type' => null])->save();
+        Business::findOrFail(3)->forceFill(['type' => 'OUTRO'])->save();
     }
 
     private function seedUser(int $id, string $name, string $email, bool $isReviewer): void
