@@ -27,6 +27,9 @@
                 <div class="d-flex align-items-center gap-3">
                     <ul class="nav nav-pills mb-0">
                         <li class="nav-item"><a href="{{ route('dashboard') }}" class="nav-link active">Início</a></li>
+                        @if (auth()->user()->is_admin)
+                            <li class="nav-item"><a href="{{ route('admin.index') }}" class="nav-link" id="admin-link">Administração</a></li>
+                        @endif
                         <li class="nav-item"><a href="{{ route('logout') }}" class="nav-link text-danger">Sair</a></li>
                     </ul>
                     <div class="ms-2 d-flex align-items-center">

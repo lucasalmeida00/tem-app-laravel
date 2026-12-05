@@ -22,10 +22,23 @@ class PasswordResetController extends Controller
      * Pedido do link. A resposta é sempre a mesma (e-mail cadastrado, não cadastrado
      * ou limite de um pedido por minuto atingido), para não revelar a existência de conta.
      * O limite por e-mail é o `throttle` do password broker (config/auth.php).
+     *
+     * A busca do usuário, a criação do token e o envio acontecem depois que a resposta
+     * já foi entregue (sem depender de worker de fila), para que o tempo de resposta não
+     * denuncie se o e-mail existe. Falha no envio é registrada e nunca muda a resposta.
      */
     public function sendLink(ForgotPasswordRequest $request)
     {
-        Password::sendResetLink($request->only('email'));
+        $credentials = $request->only('email');
+
+        // defer(): roda uma única vez, depois da resposta, e é descartado em seguida.
+        defer(function () use ($credentials) {
+            try {
+                Password::sendResetLink($credentials);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
 
         return redirect()
             ->route('password.request')

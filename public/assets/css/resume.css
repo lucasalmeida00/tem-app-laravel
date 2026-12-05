@@ -76,6 +76,12 @@
   margin-bottom: 0;
 }
 
+/* Texto simples da coordenação: preserva as quebras de linha digitadas */
+.summary-text-multiline {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Section Title */
 .resume-section-title {
   color: var(--color-primary);

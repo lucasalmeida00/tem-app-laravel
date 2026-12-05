@@ -18,11 +18,16 @@ class DashboardController extends Controller
         $user = auth()->user();
 
         if ($user->is_reviewer) {
-            // Reviewer enxerga todos os empreendimentos (ajuste o filtro se quiser)
-            $businesses = Business::orderBy('business_name', 'asc')->get();
+            // Avaliador enxerga só os empreendimentos do seu tipo (regra em Business::scopeVisibleToReviewer)
+            $businesses = Business::visibleToReviewer($user)
+                ->orderBy('business_name', 'asc')
+                ->get();
 
             return view('dashboard.reviewer', [
                 'businesses' => $businesses,
+                // O card "Análise Conjunta" é o relatório do programa FAPERJ
+                // (mesma regra de comparação de tipo da lista: Business::sameType)
+                'showJointAnalysis' => Business::sameType($user->reviewer_type, 'FAPERJ'),
             ]);
         }
 
@@ -222,13 +227,19 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->is_reviewer) {
-            // 👉 Avaliador: pode ver QUALQUER business pelo hash
+        // 👉 Administrador abre qualquer empreendimento; dono abre o que é dele;
+        // avaliador só abre empreendimentos do seu tipo
+        // (mesma regra da lista: Business::scopeVisibleToReviewer)
+        if ($user->is_admin) {
             $business = Business::where('url_hash', $url_hash)->first();
         } else {
-            // 👉 Usuário normal: só pode ver o que é dele
             $business = Business::where('url_hash', $url_hash)
-                ->where('id_user', $user->id)
+                ->where(function ($query) use ($user) {
+                    $query->where('id_user', $user->id)
+                        ->orWhere(function ($query) use ($user) {
+                            $query->visibleToReviewer($user);
+                        });
+                })
                 ->first();
         }
 
@@ -243,6 +254,11 @@ class DashboardController extends Controller
             'businessData'   => $businessData,
             'isReviewer'     => (bool) $user->is_reviewer,
             'businessResume' => $business->business_resume,
+            // Resumo do empreendimento: só administrador ou avaliador com acesso.
+            // O dono que não é administrador nunca vê, mesmo sendo avaliador do mesmo tipo.
+            'canSeeBusinessResume' => $user->is_admin
+                || ((int) $business->id_user !== (int) $user->id
+                    && Business::whereKey($business->id)->visibleToReviewer($user)->exists()),
         ]);
     }
 

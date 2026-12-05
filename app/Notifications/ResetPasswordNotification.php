@@ -20,12 +20,19 @@ class ResetPasswordNotification extends Notification
         return ['mail'];
     }
 
+    /**
+     * O link sai sempre de config('app.url') (APP_URL), nunca do host da requisição:
+     * os cabeçalhos Host / X-Forwarded-Host são controlados por quem faz o pedido
+     * e não podem decidir para onde o e-mail aponta.
+     */
     public function resetUrl(object $notifiable): string
     {
-        return route('password.reset', [
+        $path = route('password.reset', [
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),
-        ]);
+        ], false);
+
+        return rtrim((string) config('app.url'), '/') . $path;
     }
 
     public function toMail(object $notifiable): MailMessage

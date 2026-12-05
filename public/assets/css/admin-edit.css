@@ -1,0 +1,82 @@
+/* TEM - Administração: edição de tipo e resumo do empreendimento
+   (página /admin/empreendimentos/{hash}/editar e confirmação na tabela) */
+
+/* Mensagem de confirmação exibida em /admin depois de salvar */
+.admin-flash {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-sm);
+  background: var(--color-success-bg);
+  color: #065F46;
+  font-weight: 600;
+}
+
+.admin-col-actions .admin-action + .admin-action {
+  margin-left: 6px;
+}
+
+.admin-edit-card {
+  max-width: 760px;
+  padding: 24px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.admin-edit-subtitle {
+  margin: 4px 0 20px;
+  color: var(--text-muted);
+}
+
+.admin-edit-field {
+  margin-bottom: 20px;
+}
+
+.admin-edit-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.admin-edit-field textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+.admin-edit-hint {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.admin-edit-error {
+  margin-top: 6px;
+  color: #B91C1C;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.admin-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-edit-cancel {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-edit-cancel:hover,
+.admin-edit-cancel:focus-visible {
+  color: var(--color-primary);
+  text-decoration: underline;
+}

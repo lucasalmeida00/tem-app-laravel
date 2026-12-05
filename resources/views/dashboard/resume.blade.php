@@ -86,11 +86,11 @@
                 </div>
             </div>
 
-            <!-- Reviewer Summary Section -->
-            @if (!empty($isReviewer) && $isReviewer && !empty($businessResume))
+            <!-- Resumo do empreendimento (texto da coordenação): só administrador ou avaliador com acesso -->
+            @if (!empty($canSeeBusinessResume) && filled($businessResume))
             <div class="summary-section">
                 <h2 class="resume-section-title">Descrição do Empreendimento</h2>
-                <p class="summary-text">{{ $businessResume }}</p>
+                <p class="summary-text summary-text-multiline">{{ $businessResume }}</p>
             </div>
             @endif
 

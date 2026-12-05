@@ -72,6 +72,17 @@ created_at — no `updated_at`), which is how the backup/version restore UI work
 decoded JSON. If the questionnaire's required fields change, this list (and the mirrored logic in
 `resume.blade.php`) must be updated together — there's no shared schema between PHP and JS for this.
 
+### Excel export of the questionnaire (admin area)
+
+`POST /admin/export` (`AdminExportController`, admins only) receives the selected `url_hash`es and returns one
+`.xlsx` (openspout, pinned to `~4.28.5` because of the PHP `^8.2` floor) with one row per business.
+`App\Exports\BusinessExportColumns` is the single ordered map of (card, field, question text) behind the header;
+`BusinessExportService` turns each answer into one text cell (items joined by `"; "`, composite items as
+`"label: value"`). **Whenever a question or field changes in `public/assets/js/forms/*-form.js` / `cardN-*.js`,
+update this map together with the forms and the required-fields list** (`BusinessCompletionService` +
+`resume.blade.php`). `BusinessExportColumnsTest` fails when a form field has no column (or no entry in
+`IGNORED_FIELDS`).
+
 ### Request flow for the questionnaire
 
 - `GET /dashboard/{url_hash}` → `DashboardController::show` renders `dashboard/business.blade.php` with the
@@ -120,6 +131,27 @@ in `.env.example`): open `http://localhost:8025` to read them (API: `/api/v1/mes
 
 Session auth via `auth:sanctum` guard (not API tokens) protects all `/dashboard*` routes. `is_reviewer` (boolean
 on `users`) is the only role distinction in the system — checked ad hoc in controllers, not via policies/gates.
+
+### Marcação FAPERJ (comando de console)
+
+`php artisan tem:marcar-faperj [--empreendimentos=<ids>] [--avaliador=<id>] [--admins=<ids>] [--dry-run]`
+(`app/Console/Commands/MarcarFaperj.php`) faz a classificação inicial do edital: grava `business.type = 'FAPERJ'`
+nos empreendimentos informados, `users.reviewer_type = 'FAPERJ'` no avaliador (que já precisa ser `is_reviewer`)
+e `users.is_admin = true` nos administradores. Listas de ids aceitam vírgula e faixa (`a-b`); cada opção é
+independente, mas rodar sem nenhuma é erro. Os ids entram **só por opção**: o repositório é público e nenhum
+identificador de produção pode constar em código, testes, commits ou docs.
+
+Antes de gravar, o comando confere o `business_name` de cada id contra a lista de 12 nomes do edital (fixa na
+classe), tolerando acentos, caixa, espaços, pontuação e pequena variação de grafia. Id inexistente, empreendimento
+excluído, nome que não casa, dois ids para o mesmo nome esperado, usuário inexistente ou avaliador que não é
+`is_reviewer`: lista todas as divergências, sai com erro e não altera nada. É idempotente.
+
+Em produção ele **só roda manualmente**, fora do deploy, com backup (dump) feito imediatamente antes e autorização
+explícita do responsável naquele momento, e sempre com `--dry-run` primeiro para conferir a tabela do que será feito.
+
+Password recovery by e-mail (`/forgot-password`, `/reset-password*`) is behind `config('tem.password_reset_enabled')`
+(env `TEM_PASSWORD_RESET_ENABLED`, default `false`): off → the four routes answer 404 and the login hides the link.
+Only turn it on in production with SMTP configured and the e-mail text approved.
 
 ## Testing & PR evidence (see AGENTS.md)
 
