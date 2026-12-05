@@ -134,4 +134,14 @@ class AdminAreaTest extends TestCase
         $this->actingAs($this->user('Bruno Dono Fictício'))->get('/dashboard/hash-aurora/resume')
             ->assertRedirect('/dashboard');
     }
+
+    public function test_admin_who_is_also_a_reviewer_sees_the_administration_link_on_the_reviewer_dashboard(): void
+    {
+        $adminReviewer = $this->user('Administradora Avaliadora Fictícia', isAdmin: true, isReviewer: true);
+
+        $this->actingAs($adminReviewer)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('href="' . url('/admin') . '"', false)
+            ->assertSee('Administração');
+    }
 }

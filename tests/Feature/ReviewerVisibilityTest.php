@@ -207,4 +207,50 @@ class ReviewerVisibilityTest extends TestCase
         // O tipo preservado continua valendo para o avaliador.
         $this->actingAs($this->user(true, 'FAPERJ'))->get($this->resumeUrl($typed))->assertOk();
     }
+
+    /* ---------- Tipo: comparação insensível a caixa e a espaços nas pontas ---------- */
+
+    public function test_type_match_ignores_case_and_surrounding_spaces_on_list_and_resume(): void
+    {
+        $owner = $this->user();
+        $mixedCase = $this->business($owner, 'Padaria Caixa Mista', 'Faperj');
+        $padded = $this->business($owner, 'Oficina Com Espaços', ' FAPERJ ');
+        $other = $this->business($owner, 'Ateliê Outro Tipo', 'FAPERJ 2');
+
+        foreach (['FAPERJ', 'faperj', '  FaPeRj '] as $reviewerType) {
+            $reviewer = $this->user(true, $reviewerType);
+
+            $this->actingAs($reviewer)->get('/dashboard')
+                ->assertOk()
+                ->assertSee('Padaria Caixa Mista')
+                ->assertSee('Oficina Com Espaços')
+                ->assertDontSee('Ateliê Outro Tipo');
+
+            $this->actingAs($reviewer)->get($this->resumeUrl($mixedCase))->assertOk()->assertSee('Padaria Caixa Mista');
+            $this->actingAs($reviewer)->get($this->resumeUrl($padded))->assertOk();
+            $this->actingAs($reviewer)->get($this->resumeUrl($other))->assertRedirect(route('dashboard'));
+        }
+    }
+
+    public function test_reviewer_with_blank_type_sees_nothing_even_if_a_business_has_blank_type(): void
+    {
+        $this->business($this->user(), 'Padaria Tipo Em Branco', '  ');
+
+        $this->actingAs($this->user(true, '   '))->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('Padaria Tipo Em Branco');
+    }
+
+    public function test_joint_analysis_card_ignores_case_and_surrounding_spaces(): void
+    {
+        foreach (['Faperj', 'faperj', ' FAPERJ '] as $reviewerType) {
+            $this->actingAs($this->user(true, $reviewerType))->get('/dashboard')
+                ->assertOk()
+                ->assertSee('Análise Conjunta');
+        }
+
+        $this->actingAs($this->user(true, 'FAPERJ 2'))->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('Análise Conjunta');
+    }
 }

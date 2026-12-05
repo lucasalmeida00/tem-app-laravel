@@ -26,7 +26,8 @@ class DashboardController extends Controller
             return view('dashboard.reviewer', [
                 'businesses' => $businesses,
                 // O card "Análise Conjunta" é o relatório do programa FAPERJ
-                'showJointAnalysis' => $user->reviewer_type === 'FAPERJ',
+                // (mesma regra de comparação de tipo da lista: Business::sameType)
+                'showJointAnalysis' => Business::sameType($user->reviewer_type, 'FAPERJ'),
             ]);
         }
 
@@ -253,10 +254,11 @@ class DashboardController extends Controller
             'businessData'   => $businessData,
             'isReviewer'     => (bool) $user->is_reviewer,
             'businessResume' => $business->business_resume,
-            // Resumo do empreendimento: só administrador ou avaliador com acesso
-            // (o dono que não é administrador nunca vê, mesmo sendo avaliador de outro tipo)
+            // Resumo do empreendimento: só administrador ou avaliador com acesso.
+            // O dono que não é administrador nunca vê, mesmo sendo avaliador do mesmo tipo.
             'canSeeBusinessResume' => $user->is_admin
-                || Business::whereKey($business->id)->visibleToReviewer($user)->exists(),
+                || ((int) $business->id_user !== (int) $user->id
+                    && Business::whereKey($business->id)->visibleToReviewer($user)->exists()),
         ]);
     }
 

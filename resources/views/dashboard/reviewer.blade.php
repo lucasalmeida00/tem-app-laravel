@@ -24,6 +24,9 @@
                 </a>
                 <ul class="nav nav-pills">
                     <li class="nav-item"><a href="{{ route('dashboard') }}" class="nav-link" aria-current="page">Início</a></li>
+                    @if (auth()->user()->is_admin)
+                        <li class="nav-item"><a href="{{ route('admin.index') }}" class="nav-link" id="admin-link">Administração</a></li>
+                    @endif
                     <li class="nav-item"><a href="{{ route('logout') }}" class="nav-link">Sair</a></li>
                 </ul>
                 <div class="ms-3 d-flex align-items-center">

@@ -59,10 +59,21 @@ class AdminBusinessController extends Controller
             'business_resume.max' => 'O resumo do empreendimento pode ter no máximo :max caracteres.',
         ]);
 
+        // Um tipo igual a outro já usado, ignorando caixa, é gravado com a grafia que
+        // já existe: "faperj" e "FAPERJ" não coexistem como tipos diferentes.
+        $type = $validated['type'] ?? null;
+        if ($type !== null) {
+            $type = Business::ofType($type)
+                ->whereKeyNot($business->id)
+                ->orderBy('id')
+                ->value('type') ?? $type;
+            $type = trim($type);
+        }
+
         // type e business_resume ficam fora do $fillable de propósito:
         // só a administração grava esses campos, e sempre por aqui.
         $business->forceFill([
-            'type' => $validated['type'] ?? null,
+            'type' => $type,
             'business_resume' => $validated['business_resume'] ?? null,
         ])->save();
 

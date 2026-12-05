@@ -409,4 +409,63 @@ class AdminBusinessEditTest extends TestCase
         $this->assertSame('FAPERJ', $business->type);
         $this->assertSame('Síntese preparada pela coordenação.', $business->business_resume);
     }
+
+    /* ---------- Tipo: grafia única, ignorando caixa ---------- */
+
+    public function test_type_equal_to_an_existing_one_ignoring_case_is_stored_with_the_existing_spelling(): void
+    {
+        $owner = $this->user();
+        $this->business($owner, 'Oficina Boreal', 'FAPERJ');
+        $business = $this->business($owner, 'Padaria Aurora');
+
+        $this->actingAs($this->admin())->put($this->updateUrl($business), ['type' => ' faperj '])
+            ->assertRedirect(route('admin.index'));
+
+        $this->assertSame('FAPERJ', $business->fresh()->type);
+        $this->assertSame(['FAPERJ'], Business::query()->distinct()->orderBy('type')->pluck('type')->all());
+    }
+
+    public function test_spelling_of_a_type_used_only_by_the_edited_business_can_be_changed(): void
+    {
+        $business = $this->business($this->user(), 'Padaria Aurora', 'faperj');
+
+        $this->actingAs($this->admin())->put($this->updateUrl($business), ['type' => 'FAPERJ']);
+
+        $this->assertSame('FAPERJ', $business->fresh()->type);
+    }
+
+    public function test_new_type_is_stored_as_typed(): void
+    {
+        $owner = $this->user();
+        $this->business($owner, 'Oficina Boreal', 'FAPERJ');
+        $business = $this->business($owner, 'Padaria Aurora');
+
+        $this->actingAs($this->admin())->put($this->updateUrl($business), ['type' => 'Sebrae']);
+
+        $this->assertSame('Sebrae', $business->fresh()->type);
+    }
+
+    /* ---------- Dono que também avalia o mesmo tipo ---------- */
+
+    public function test_owner_who_reviews_the_same_type_does_not_see_the_business_resume(): void
+    {
+        $ownerReviewer = $this->user(isReviewer: true, reviewerType: 'FAPERJ');
+        $business = $this->business($ownerReviewer, 'Padaria Aurora', 'FAPERJ', 'Síntese preparada pela coordenação.');
+
+        $this->actingAs($ownerReviewer)->get($this->resumeUrl($business))
+            ->assertOk()
+            ->assertSee('Padaria Aurora')
+            ->assertDontSee('Descrição do Empreendimento')
+            ->assertDontSee('Síntese preparada pela coordenação.');
+    }
+
+    public function test_owner_who_is_admin_and_reviews_the_same_type_sees_the_business_resume(): void
+    {
+        $ownerAdmin = $this->user(isAdmin: true, isReviewer: true, reviewerType: 'FAPERJ');
+        $business = $this->business($ownerAdmin, 'Padaria Aurora', 'FAPERJ', 'Síntese preparada pela coordenação.');
+
+        $this->actingAs($ownerAdmin)->get($this->resumeUrl($business))
+            ->assertOk()
+            ->assertSee('Síntese preparada pela coordenação.');
+    }
 }
