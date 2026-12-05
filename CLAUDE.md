@@ -72,6 +72,17 @@ created_at — no `updated_at`), which is how the backup/version restore UI work
 decoded JSON. If the questionnaire's required fields change, this list (and the mirrored logic in
 `resume.blade.php`) must be updated together — there's no shared schema between PHP and JS for this.
 
+### Excel export of the questionnaire (admin area)
+
+`POST /admin/export` (`AdminExportController`, admins only) receives the selected `url_hash`es and returns one
+`.xlsx` (openspout, pinned to `~4.28.5` because of the PHP `^8.2` floor) with one row per business.
+`App\Exports\BusinessExportColumns` is the single ordered map of (card, field, question text) behind the header;
+`BusinessExportService` turns each answer into one text cell (items joined by `"; "`, composite items as
+`"label: value"`). **Whenever a question or field changes in `public/assets/js/forms/*-form.js` / `cardN-*.js`,
+update this map together with the forms and the required-fields list** (`BusinessCompletionService` +
+`resume.blade.php`). `BusinessExportColumnsTest` fails when a form field has no column (or no entry in
+`IGNORED_FIELDS`).
+
 ### Request flow for the questionnaire
 
 - `GET /dashboard/{url_hash}` → `DashboardController::show` renders `dashboard/business.blade.php` with the
