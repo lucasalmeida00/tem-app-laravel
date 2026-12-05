@@ -113,6 +113,20 @@ update this map together with the forms and the required-fields list** (`Busines
 inline; `download` sets a `Content-Disposition: attachment` filename. `HandleReportCors` middleware is scoped to
 these endpoints since they may be called cross-origin.
 
+### Password recovery (e-mail)
+
+`PasswordResetController` drives the standard Laravel password broker: `GET/POST /forgot-password` (reCAPTCHA v3 via
+`RecaptchaRule`, always the same on-screen response whether or not the e-mail exists, one e-mail per minute per address
+through the broker `throttle` in `config/auth.php`), `GET /reset-password/{token}` and `POST /reset-password` (same
+password rules as `SignupRequest`, 60-minute single-use token, redirects to login without logging in). The e-mail is
+`App\Notifications\ResetPasswordNotification` + `resources/views/emails/password-reset*.blade.php` (inline CSS, table
+layout, colors copied from `design-tokens.css`, logo from `APP_URL`); sender comes from `MAIL_FROM_*`. Broker messages
+live in `lang/pt_BR/passwords.php`.
+
+Local e-mails are captured by **Mailpit** (service `mailpit` in `compose.yaml`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025`
+in `.env.example`): open `http://localhost:8025` to read them (API: `/api/v1/messages`, `/api/v1/message/{id}`).
+`tests/e2e/password-reset.spec.js` reads the e-mail from there (`E2E_MAILPIT_URL` overrides the address).
+
 ### Auth
 
 Session auth via `auth:sanctum` guard (not API tokens) protects all `/dashboard*` routes. `is_reviewer` (boolean
