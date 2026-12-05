@@ -80,3 +80,22 @@
   color: var(--color-primary);
   text-decoration: underline;
 }
+
+/* Bloco "Dados cadastrais do questionário" (CPF e CNPJ) */
+.admin-edit-section {
+  margin: 28px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border, #E5E7EB);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.admin-edit-pending {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--color-warning-bg);
+  color: #C2410C;
+  font-size: 0.9rem;
+}

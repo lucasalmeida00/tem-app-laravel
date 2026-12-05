@@ -100,6 +100,40 @@
                         </div>
                     </div>
 
+                    <h3 class="admin-edit-section" id="admin-edit-answers-title">Dados cadastrais do questionário</h3>
+                    @if (filled($completionNote))
+                        <div class="admin-edit-pending" id="admin-edit-pending" role="status">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{ $completionNote }}
+                        </div>
+                    @endif
+
+                    <div class="admin-edit-field">
+                        <label for="admin-edit-cpf">CPF do empreendedor</label>
+                        <input type="text" class="form-control @error('entrepreneur_cpf') is-invalid @enderror"
+                               id="admin-edit-cpf" name="entrepreneur_cpf" maxlength="14" autocomplete="off"
+                               inputmode="numeric" placeholder="000.000.000-00"
+                               value="{{ old('entrepreneur_cpf', $entrepreneurCpf) }}">
+                        @error('entrepreneur_cpf')
+                            <div class="admin-edit-error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="admin-edit-field">
+                        <label for="admin-edit-cnpj">CNPJ</label>
+                        <input type="text" class="form-control @error('cnpj') is-invalid @enderror"
+                               id="admin-edit-cnpj" name="cnpj" maxlength="18" autocomplete="off"
+                               inputmode="numeric" placeholder="00.000.000/0001-00"
+                               aria-describedby="admin-edit-answers-hint"
+                               value="{{ old('cnpj', $cnpj) }}">
+                        @error('cnpj')
+                            <div class="admin-edit-error">{{ $message }}</div>
+                        @enderror
+                        <div class="admin-edit-hint" id="admin-edit-answers-hint">
+                            CPF e CNPJ são gravados nas respostas do questionário (perguntas 2.5 e 1.2) e a versão
+                            anterior fica no histórico de versões do empreendimento. O CNPJ só é exigido de empresa formal.
+                        </div>
+                    </div>
+
                     <div class="admin-edit-actions">
                         <button type="submit" class="btn-tem" id="admin-edit-save">
                             <i class="fas fa-save"></i> Salvar
@@ -129,6 +163,7 @@
     <!-- End Section Footer -->
 
     <script src="{{ asset('assets/vendor/bootstrap-5.3.8/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/admin-edit.js') }}"></script>
 </body>
 
 </html>

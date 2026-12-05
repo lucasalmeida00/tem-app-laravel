@@ -124,10 +124,21 @@
                                             @endif
                                         </td>
                                         <td data-col="completo">
+                                            @php($note = $business->completionNote())
                                             @if ($business->is_complete)
                                                 <span class="admin-badge admin-badge-yes">Sim</span>
+                                                {{-- Completo, mas com pendência cadastral: aviso com o motivo --}}
+                                                @if ($note !== '')
+                                                    <span class="admin-pending js-admin-pending" tabindex="0" role="img"
+                                                          data-bs-toggle="tooltip" data-bs-placement="top"
+                                                          title="{{ $note }}" aria-label="{{ $note }}">
+                                                        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                                                    </span>
+                                                @endif
                                             @else
-                                                <span class="admin-badge admin-badge-no">Não</span>
+                                                <span class="admin-badge admin-badge-no js-admin-incomplete" tabindex="0"
+                                                      @if ($note !== '') data-bs-toggle="tooltip" data-bs-placement="top"
+                                                      title="{{ $note }}" @endif>Não</span>
                                             @endif
                                         </td>
                                         <td class="admin-col-actions">
@@ -138,7 +149,7 @@
                                             </a>
                                             <a href="{{ route('admin.business.edit', $business->url_hash) }}"
                                                class="admin-action js-admin-edit"
-                                               title="Editar o tipo e o resumo do empreendimento">
+                                               title="Editar tipo, resumo, CPF e CNPJ do empreendimento">
                                                 <i class="fas fa-pen"></i> Editar
                                             </a>
                                         </td>

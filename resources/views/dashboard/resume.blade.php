@@ -83,6 +83,17 @@
                         <i class="fas fa-file-pdf"></i>
                         Baixar Relatório
                     </button>
+                    {{-- Excel com as respostas do questionário: traz dados pessoais, só administrador --}}
+                    @if (auth()->user()->is_admin)
+                        <form method="POST" action="{{ route('admin.export') }}" class="d-inline-block ms-2 mb-0">
+                            @csrf
+                            <input type="hidden" name="businesses[]" value="{{ $business->url_hash }}">
+                            <button type="submit" class="btn-tem" id="btnDownloadExcel">
+                                <i class="fas fa-file-excel"></i>
+                                Baixar Excel
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
 
