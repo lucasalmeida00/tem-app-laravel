@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 
+const BASE = process.env.E2E_BASE_URL || 'http://localhost:8090';
+
 test.describe('Dashboard business CRUD and resume report download (PR #2 bugfix verification)', () => {
 
   test('1. Creates and deletes a business via the dashboard modals', async ({ page }) => {
-    await page.goto('http://localhost:8090/_test_login/3');
+    await page.goto(BASE + '/_test_login/3');
     await page.waitForURL('**/dashboard');
 
     const businessName = `E2E Test Business ${Date.now()}`;
@@ -41,10 +43,10 @@ test.describe('Dashboard business CRUD and resume report download (PR #2 bugfix 
   });
 
   test('2. Resume page "Baixar Relatório" button triggers the PDF download request', async ({ page }) => {
-    await page.goto('http://localhost:8090/_test_login/3');
+    await page.goto(BASE + '/_test_login/3');
     await page.waitForURL('**/dashboard');
 
-    await page.goto('http://localhost:8090/dashboard/e64e527d-5d4d-42e4-8d91-8eb5002534e5/resume');
+    await page.goto(BASE + '/dashboard/e64e527d-5d4d-42e4-8d91-8eb5002534e5/resume');
     await page.waitForSelector('#btnDownloadReport');
 
     const [reportResponse] = await Promise.all([

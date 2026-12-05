@@ -25,6 +25,8 @@ Este documento estabelece as normas e procedimentos obrigatórios que todos os a
 ### Pré-requisitos:
 - Ambiente de desenvolvimento ativo (via Docker / Laravel Sail na porta 8090 ou servidor local).
 - Dependências Node instaladas (`npm install`).
+- Banco local semeado com `php artisan db:seed --class=E2eSeeder` (dados fictícios; só roda em `local`/`testing`). Os specs entram por `/_test_login/{id}` com os ids fixos do seeder: 1 = empreendedor, 2 = avaliador, 3 = dono do empreendimento completo `e64e527d-5d4d-42e4-8d91-8eb5002534e5`. Dados novos entram no seeder de forma aditiva, sem mudar ids existentes.
+- Os specs leem a URL base de `E2E_BASE_URL` (padrão `http://localhost:8090`). Specs novos devem começar com `const BASE = process.env.E2E_BASE_URL || 'http://localhost:8090';`.
 
 ### Comandos:
 ```bash
@@ -37,6 +39,9 @@ npx playwright test tests/e2e/questionnaire.spec.js
 # Executar com interface gráfica interativa (UI Mode)
 npx playwright test --ui
 ```
+
+### Testes PHPUnit
+`php artisan test` roda sempre em **SQLite em memória** (fixado no `phpunit.xml`, independente do `.env`); o banco é criado e descartado a cada execução. Testes que usam banco devem usar `RefreshDatabase`, e toda migration precisa funcionar em SQLite e em MySQL 5.6.
 
 ---
 
