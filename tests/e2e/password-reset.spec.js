@@ -16,7 +16,7 @@ const OLD_PASSWORD = 'senha-de-teste';
 const NEW_PASSWORD = 'nova-senha-e2e-2026';
 const UNKNOWN_EMAIL = 'nao-cadastrado@example.test';
 
-const CONFIRMATION = 'Se o e-mail informado estiver cadastrado, enviaremos um link para redefinir a senha.';
+const CONFIRMATION = 'Um link para redefinição de senha foi enviado para o seu e-mail. Verifique sua caixa de entrada e a pasta de spam.';
 const INVALID_LINK = 'Este link de redefinição de senha é inválido ou expirou.';
 const PARTNERS = ['COPPE UFRJ', 'PEP', 'LTDS', 'FAPERJ'];
 

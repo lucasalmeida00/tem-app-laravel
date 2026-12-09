@@ -16,7 +16,7 @@ class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const CONFIRMATION = 'Se o e-mail informado estiver cadastrado, enviaremos um link para redefinir a senha.';
+    private const CONFIRMATION = 'Um link para redefinição de senha foi enviado para o seu e-mail. Verifique sua caixa de entrada e a pasta de spam.';
     private const INVALID_LINK = 'Este link de redefinição de senha é inválido ou expirou.';
 
     private bool $recaptchaPasses = true;

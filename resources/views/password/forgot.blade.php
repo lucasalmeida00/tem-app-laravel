@@ -10,7 +10,7 @@
             {{ session('status') }}
         </div>
         <p class="auth-text">
-            Confira também a caixa de spam. O link vale por 60 minutos.
+            O link vale por 60 minutos.
         </p>
     @else
         <p class="auth-text">
