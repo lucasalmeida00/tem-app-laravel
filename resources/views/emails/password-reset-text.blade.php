@@ -3,7 +3,7 @@ Redefinição de senha - TEM
 Olá, {!! $name !!}!
 
 Recebemos um pedido para redefinir a senha da sua conta na plataforma TEM.
-Abra o endereço abaixo para escolher uma nova senha:
+Clique no link abaixo para definir uma nova senha:
 
 {!! $resetUrl !!}
 

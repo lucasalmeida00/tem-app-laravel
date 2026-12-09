@@ -39,7 +39,7 @@
                                 <tr>
                                     <td style="padding-top:12px; font-size:15px; line-height:24px; color:#3F3F46;">
                                         Recebemos um pedido para redefinir a senha da sua conta na plataforma TEM.
-                                        Clique no botão abaixo para escolher uma nova senha.
+                                        Clique no link abaixo para definir uma nova senha:
                                     </td>
                                 </tr>
                                 <tr>
