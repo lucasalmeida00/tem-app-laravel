@@ -116,7 +116,10 @@ class E2eSeederTest extends TestCase
         $this->seed(E2eSeeder::class);
 
         $this->assertSame(5, User::count());
-        $this->assertSame(3, Business::withTrashed()->count());
+        // 3 ativos + 1 inativo (filtro de situação da administração)
+        $this->assertSame(3, Business::count());
+        $this->assertSame(4, Business::withTrashed()->count());
+        $this->assertTrue(Business::withTrashed()->findOrFail(4)->trashed());
     }
 
     public function test_refuses_to_run_in_production(): void

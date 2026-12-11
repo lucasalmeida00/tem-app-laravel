@@ -56,6 +56,118 @@ class AdminAreaTest extends TestCase
             ->assertDontSee('Loja Excluída');
     }
 
+    public function test_status_filter_defaults_to_active_and_marks_the_current_option(): void
+    {
+        $admin = $this->user('Administradora Fictícia', isAdmin: true);
+        $ana = $this->user('Ana Dona Fictícia');
+
+        $this->business($ana, 'Padaria Aurora', 'hash-aurora');
+        $this->business($ana, 'Oficina Boreal', 'hash-boreal');
+        $this->business($ana, 'Loja Excluída', 'hash-excluida')->delete();
+
+        $response = $this->actingAs($admin)->get('/admin');
+
+        $response->assertOk()
+            ->assertViewHas('status', 'ativos')
+            ->assertViewHas('statusCounts', ['ativos' => 2, 'inativos' => 1, 'todos' => 3])
+            ->assertSeeInOrder(['Ativos', 'Inativos', 'Todos'])
+            ->assertSee('href="' . url('/admin') . '?status=inativos"', false)
+            ->assertSee('href="' . url('/admin') . '?status=todos"', false)
+            ->assertSee('2 empreendimentos')
+            ->assertDontSee('Situação')
+            ->assertDontSee('Loja Excluída');
+    }
+
+    public function test_inactive_filter_lists_only_deleted_businesses_without_actions_or_selection(): void
+    {
+        $admin = $this->user('Administradora Fictícia', isAdmin: true);
+        $ana = $this->user('Ana Dona Fictícia');
+
+        $this->business($ana, 'Padaria Aurora', 'hash-aurora');
+        $deleted = $this->business($ana, 'Loja Excluída', 'hash-excluida');
+        $deleted->delete();
+
+        $response = $this->actingAs($admin)->get('/admin?status=inativos');
+
+        $response->assertOk()
+            ->assertViewHas('status', 'inativos')
+            ->assertSee('1 empreendimento')
+            ->assertSeeInOrder(['Situação', 'Loja Excluída', 'Ana Dona Fictícia', 'Inativo',
+                'Excluído em ' . $deleted->fresh()->deleted_at->format('d/m/Y')])
+            ->assertDontSee('Padaria Aurora')
+            ->assertDontSee('name="businesses[]"', false)
+            ->assertDontSee('admin-select-all', false)
+            ->assertDontSee('admin-export-button', false)
+            ->assertDontSee(url('/dashboard/hash-excluida/resume'), false)
+            ->assertDontSee(url('/admin/empreendimentos/hash-excluida/editar'), false);
+    }
+
+    public function test_all_filter_lists_active_and_inactive_and_only_active_rows_are_selectable(): void
+    {
+        $admin = $this->user('Administradora Fictícia', isAdmin: true);
+        $ana = $this->user('Ana Dona Fictícia');
+
+        $this->business($ana, 'Padaria Aurora', 'hash-aurora');
+        $this->business($ana, 'Loja Excluída', 'hash-excluida')->delete();
+
+        $response = $this->actingAs($admin)->get('/admin?status=todos');
+
+        $response->assertOk()
+            ->assertViewHas('status', 'todos')
+            ->assertSee('2 empreendimentos')
+            ->assertSeeInOrder(['Loja Excluída', 'Inativo', 'Padaria Aurora', 'Ativo'])
+            ->assertSee('value="hash-aurora"', false)
+            ->assertDontSee('value="hash-excluida"', false)
+            ->assertSee(url('/dashboard/hash-aurora/resume'), false)
+            ->assertDontSee(url('/dashboard/hash-excluida/resume'), false);
+    }
+
+    public function test_unknown_status_filter_falls_back_to_active(): void
+    {
+        $admin = $this->user('Administradora Fictícia', isAdmin: true);
+        $ana = $this->user('Ana Dona Fictícia');
+
+        $this->business($ana, 'Padaria Aurora', 'hash-aurora');
+        $this->business($ana, 'Loja Excluída', 'hash-excluida')->delete();
+
+        foreach (['/admin?status=qualquer', '/admin?status[]=inativos'] as $url) {
+            $this->actingAs($admin)->get($url)
+                ->assertOk()
+                ->assertViewHas('status', 'ativos')
+                ->assertSee('Padaria Aurora')
+                ->assertDontSee('Loja Excluída');
+        }
+    }
+
+    public function test_inactive_filter_without_deleted_businesses_shows_its_own_empty_state(): void
+    {
+        $admin = $this->user('Administradora Fictícia', isAdmin: true);
+        $this->business($this->user('Ana Dona Fictícia'), 'Padaria Aurora', 'hash-aurora');
+
+        $this->actingAs($admin)->get('/admin?status=inativos')
+            ->assertOk()
+            ->assertSee('Nenhum empreendimento inativo.')
+            ->assertDontSee('Padaria Aurora');
+    }
+
+    public function test_deleted_business_stays_out_of_the_owner_dashboard(): void
+    {
+        $ana = $this->user('Ana Dona Fictícia');
+
+        $this->business($ana, 'Padaria Aurora', 'hash-aurora');
+        $this->business($ana, 'Loja Excluída', 'hash-excluida')->delete();
+
+        $this->actingAs($ana)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Padaria Aurora')
+            ->assertDontSee('Loja Excluída');
+    }
+
+    public function test_status_filter_is_forbidden_to_non_admins(): void
+    {
+        $this->actingAs($this->user('Ana Dona Fictícia'))->get('/admin?status=inativos')->assertForbidden();
+    }
+
     public function test_each_row_has_a_pdf_shortcut_to_the_resume_and_a_selection_checkbox(): void
     {
         $admin = $this->user('Administradora Fictícia', isAdmin: true);
