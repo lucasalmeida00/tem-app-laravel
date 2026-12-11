@@ -59,6 +59,17 @@
                 </div>
             @endif
 
+            {{-- Situação: por padrão só os ativos; inativos são os excluídos pelo dono (soft delete). --}}
+            <nav class="admin-filter" id="admin-status-filter" aria-label="Filtrar empreendimentos por situação">
+                @foreach ($statusFilters as $key => $label)
+                    <a href="{{ route('admin.index', $key === 'ativos' ? [] : ['status' => $key]) }}"
+                       class="admin-filter-option {{ $status === $key ? 'is-active' : '' }}"
+                       data-status="{{ $key }}" @if ($status === $key) aria-current="true" @endif>
+                        {{ $label }} <span class="admin-filter-count">{{ $statusCounts[$key] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+
             {{-- O formulário envolve a tabela: as caixas de seleção alimentam as ações em lote (exportação). --}}
             <form id="admin-businesses-form" method="POST" action="{{ route('admin.export') }}">
                 @csrf
@@ -70,7 +81,8 @@
                     </div>
                 @endif
 
-                @unless ($businesses->isEmpty())
+                {{-- Inativos não entram na exportação: sem caixas de seleção, o botão não faz sentido --}}
+                @unless ($businesses->isEmpty() || $status === 'inativos')
                     <div class="admin-export-bar">
                         <button type="submit" class="btn btn-success" id="admin-export-button">
                             <i class="fas fa-file-excel"></i> Baixar Excel dos selecionados
@@ -80,30 +92,42 @@
 
                 <div class="admin-table-card">
                     @if ($businesses->isEmpty())
-                        <p class="admin-empty mb-0">Nenhum empreendimento cadastrado.</p>
+                        <p class="admin-empty mb-0">
+                            {{ $status === 'inativos' ? 'Nenhum empreendimento inativo.' : 'Nenhum empreendimento cadastrado.' }}
+                        </p>
                     @else
                         <table class="admin-table" id="admin-businesses-table">
                             <thead>
                                 <tr>
                                     <th scope="col" class="admin-col-select">
-                                        <input type="checkbox" id="admin-select-all"
-                                               aria-label="Selecionar todos os empreendimentos">
+                                        @unless ($status === 'inativos')
+                                            <input type="checkbox" id="admin-select-all"
+                                                   aria-label="Selecionar todos os empreendimentos">
+                                        @endunless
                                     </th>
                                     <th scope="col">Nome</th>
                                     <th scope="col">Dono</th>
                                     <th scope="col">Tipo</th>
                                     <th scope="col">Completo</th>
+                                    @unless ($status === 'ativos')
+                                        <th scope="col">Situação</th>
+                                    @endunless
                                     <th scope="col" class="admin-col-actions">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($businesses as $business)
                                     @php($type = $business->type ?? null)
-                                    <tr data-business-hash="{{ $business->url_hash }}">
+                                    @php($inactive = $business->trashed())
+                                    <tr data-business-hash="{{ $business->url_hash }}"
+                                        data-business-status="{{ $inactive ? 'inativo' : 'ativo' }}"
+                                        @class(['admin-row-inactive' => $inactive])>
                                         <td class="admin-col-select">
-                                            <input type="checkbox" class="js-admin-select" name="businesses[]"
-                                                   value="{{ $business->url_hash }}"
-                                                   aria-label="Selecionar {{ $business->business_name }}">
+                                            @unless ($inactive)
+                                                <input type="checkbox" class="js-admin-select" name="businesses[]"
+                                                       value="{{ $business->url_hash }}"
+                                                       aria-label="Selecionar {{ $business->business_name }}">
+                                            @endunless
                                         </td>
                                         <td data-col="nome">
                                             <span class="admin-business-name">{{ $business->business_name ?: 'Empreendimento sem nome' }}</span>
@@ -141,7 +165,21 @@
                                                       title="{{ $note }}" @endif>Não</span>
                                             @endif
                                         </td>
+                                        @unless ($status === 'ativos')
+                                            <td data-col="situacao">
+                                                @if ($inactive)
+                                                    <span class="admin-badge admin-badge-inactive">Inativo</span>
+                                                    <span class="admin-inactive-date">Excluído em {{ $business->deleted_at->format('d/m/Y') }}</span>
+                                                @else
+                                                    <span class="admin-badge admin-badge-yes">Ativo</span>
+                                                @endif
+                                            </td>
+                                        @endunless
                                         <td class="admin-col-actions">
+                                            {{-- Inativo é só consulta: resumo e edição continuam restritos aos ativos --}}
+                                            @if ($inactive)
+                                                <span class="admin-empty-value">—</span>
+                                            @else
                                             <a href="{{ route('dashboard.business.resume', $business->url_hash) }}"
                                                class="admin-action js-admin-pdf"
                                                title="Abrir o resumo para baixar o relatório em PDF">
@@ -152,6 +190,7 @@
                                                title="Editar tipo, resumo, CPF e CNPJ do empreendimento">
                                                 <i class="fas fa-pen"></i> Editar
                                             </a>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

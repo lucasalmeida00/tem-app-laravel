@@ -52,8 +52,8 @@ There is no `playwright.config.*` at the repo root — specs read the base URL f
 E2E data comes from `database/seeders/E2eSeeder.php` (`php artisan db:seed --class=E2eSeeder`; fictitious data,
 refuses to run outside `local`/`testing`). Fixed ids the specs rely on: user 1 = entrepreneur, user 2 = reviewer,
 user 3 = owner of the complete business `e64e527d-5d4d-42e4-8d91-8eb5002534e5` (all 20 cards, contacts,
-timeline, partnerships) plus a second business without partnerships. Add new data additively; never change
-existing ids.
+timeline, partnerships) plus a second business without partnerships; user 4 = admin; business 4 is soft-deleted
+(inactive). Add new data additively; never change existing ids.
 
 ## Architecture
 
@@ -73,7 +73,9 @@ decoded JSON. The entrepreneur's CPF is optional and `1.cnpj` is only required w
 (`1.formalizedCompany` not `false`), matching the questionnaire. `is_complete` is stored, so a rule change needs a
 recalculation migration (see `2026_12_05_000009_recalculate_business_is_complete`).
 
-The admin list explains the status: `Business::completionNote()` gives the reason for a "Não"
+The admin list (`AdminController::index`) shows only active businesses by default; `?status=inativos` lists the
+soft-deleted ones and `?status=todos` both (filter pills above the table). Inactive rows are read-only: no selection,
+PDF or edit. The admin list explains the status: `Business::completionNote()` gives the reason for a "Não"
 (`BusinessCompletionService::missingRequired()`) or, for a complete business, its registration pending items
 (`pendingItems()`, today only the blank CPF), shown as a warning with a tooltip next to "Sim" and as the "Pendências"
 column of the Excel. The admin edit screen (`AdminBusinessController`) fixes them: it writes CPF (`2.entrepreneurCPF`)

@@ -179,3 +179,62 @@
 .admin-badge-no[data-bs-original-title] {
   cursor: help;
 }
+
+/* Filtro de situação (ativos / inativos / todos) acima da tabela */
+.admin-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-filter-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.admin-filter-option:hover,
+.admin-filter-option:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.admin-filter-option.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--text-white);
+}
+
+.admin-filter-count {
+  font-weight: 500;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* Empreendimento inativo (excluído pelo dono) */
+.admin-row-inactive .admin-business-name,
+.admin-row-inactive .admin-owner-name {
+  color: var(--text-muted);
+}
+
+.admin-badge-inactive {
+  background: var(--border-color);
+  color: var(--text-muted);
+}
+
+.admin-inactive-date {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}

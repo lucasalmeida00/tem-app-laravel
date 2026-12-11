@@ -29,6 +29,7 @@ class E2eSeeder extends Seeder
     public const COMPLETE_HASH = 'e64e527d-5d4d-42e4-8d91-8eb5002534e5';
     public const NO_PARTNERSHIPS_HASH = '0b9f6c1e-3a52-4d7e-9c41-5f2a7d8e1b02';
     public const OTHER_OWNER_HASH = '7c3d2a90-6e1f-4b85-a2d4-9e8f1c0b3a03';
+    public const INACTIVE_HASH = '2f8a4c61-9b3e-4d17-8a5c-6e0d1f7b4c04';
 
     public function run(): void
     {
@@ -58,6 +59,12 @@ class E2eSeeder extends Seeder
         // Ticket #7: tipo de empreendimento e tipo de avaliador
         $this->seedUser(5, 'Avaliador Sem Tipo (fictício)', 'avaliador-sem-tipo@example.test', true);
         $this->seedTypes();
+
+        // Filtro de situação da administração: empreendimento inativo (excluído pelo dono).
+        $inactive = $this->otherOwnerData();
+        $inactive['1']['companyNameOrTradeName'] = 'Brechó Encerrado (fictício)';
+        $this->seedBusiness(4, 1, self::INACTIVE_HASH, $inactive);
+        Business::findOrFail(4)->delete();
     }
 
     private function seedTypes(): void
